@@ -170,6 +170,8 @@ class NatsWorker:
                     self._scraper.scrape,
                     parameters,
                     proxy_session_manager=self._proxy_manager if use_proxy else None,
+                    entity=self.ENTITY,
+                    job_id=correlation_id,
                     **kwargs
                 )
 
@@ -246,7 +248,8 @@ class NatsWorker:
                     "vps": self._settings.vps_id,
                     "technology": self._settings.worker_technology,
                     "workerId": self._worker_id,
-                    "processingTimeMs": processing_time_ms
+                    "processingTimeMs": processing_time_ms,
+                    "egress": getattr(locals().get("instrumentor"), "last_exit", None)
                 }
             }
 
