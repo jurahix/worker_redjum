@@ -4,7 +4,7 @@ import logging
 import random
 import re
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
 from curl_cffi import requests
@@ -218,8 +218,10 @@ class RedjumScraper:
         incluir_detalle: si True, descarga las deudas de cada deudor.
         max_detalles: limita cuantos deudores detallar (None = todos).
         """
-        fecha_fin = fecha_fin or datetime.now()
-        fecha_inicio = fecha_inicio or (fecha_fin - timedelta(days=30) if not isinstance(fecha_fin, str) else datetime.now() - timedelta(days=30))
+        # Hora de Lima fija: el host del worker puede tener otra zona horaria.
+        ahora_lima = datetime.now(timezone.utc) - timedelta(hours=5)
+        fecha_fin = fecha_fin or ahora_lima
+        fecha_inicio = fecha_inicio or (fecha_fin - timedelta(days=30) if not isinstance(fecha_fin, str) else ahora_lima - timedelta(days=30))
 
         params = {
             "fechaInicio": self._fmt_fecha(fecha_inicio),

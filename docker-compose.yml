@@ -8,6 +8,7 @@ services:
     restart: always
     env_file:
       - src/.env
+      - /opt/workers/egress/egress.env
     environment:
       - NATS_URL=${NATS_URL}
       - NATS_USER=${NATS_USER}

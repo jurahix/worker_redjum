@@ -15,20 +15,14 @@ class RedjumSummaryMapper:
     """
 
     DEUDOR_FIELDS = (
-        "nombres",
-        "apePaterno",
-        "apeMaterno",
-        "razonSocial",
-        "tipoDocumento",
-        "nroDocumento",
         "fecRegistro",
     )
 
     def build_summary(self, parsed_data, parameters: dict = None) -> dict:
         """
         Devuelve el resumen mínimo para data:
-        {"numeroDocumento": ..., "deudor": {...}|None,
-         "deudas": [{"moneda": ..., "monto": ...}, ...]}
+        {"numeroDocumento": ..., "deudor": {"fecRegistro": ...}|None,
+         "deudas": [{"materia": ..., "moneda": ..., "monto": ...}, ...]}
         """
         parameters = parameters or {}
         parsed = parsed_data if isinstance(parsed_data, dict) else {}
@@ -45,16 +39,19 @@ class RedjumSummaryMapper:
         if isinstance(deudor, dict):
             deudor_res = {f: deudor.get(f, "") for f in self.DEUDOR_FIELDS}
             if not numero_doc:
-                numero_doc = str(deudor_res.get("nroDocumento") or "")
+                numero_doc = str(deudor.get("nroDocumento") or "")
 
-        # Aplana los montos de todas las deudas: [{"moneda": ..., "monto": ...}]
+        # Aplana los montos de todas las deudas, con su materia:
+        # [{"materia": ..., "moneda": ..., "monto": ...}]
         deudas_res = []
         for item in parsed.get("deudas") or []:
             if not isinstance(item, dict):
                 continue
+            materia = item.get("xMateria")
             for m in item.get("montos") or []:
                 if isinstance(m, dict) and m.get("monto") not in (None, ""):
                     deudas_res.append({
+                        "materia": materia,
                         "moneda": m.get("moneda"),
                         "monto": m.get("monto"),
                     })
